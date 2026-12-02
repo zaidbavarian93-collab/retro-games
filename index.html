@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الطريق إلى السراج | لعبة 16-Bit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="cabinet">
+    <!-- Top Retro Arcade HUD -->
+    <header id="hud">
+      <div class="hud-hero">
+        <div class="portrait-wrap">
+          <img id="hero-portrait" src="assets/zaid-portrait.png" alt="زيد" />
+          <span id="phd-cap-badge" class="hidden" title="شهادة الدكتوراه">🎓</span>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-name-row">
+            <span id="hero-title">زيد</span>
+            <span id="phd-status" class="pill pill-pending">طالب دكتوراه</span>
+          </div>
+          <div id="hp-bar" class="hp-hearts" aria-label="الصحة"></div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-box">
+          <div class="stat-label">حصة مجلس الإدارة</div>
+          <div class="share-track">
+            <div id="share-fill" class="share-fill" style="width: 15%"></div>
+            <div class="share-target-line" title="الأغلبية 51%"></div>
+          </div>
+          <div class="stat-val"><span id="share-pct">15</span>% <small>(الهدف 51%+)</small></div>
+        </div>
+
+        <div class="stat-box compact">
+          <div class="stat-label">المال</div>
+          <div class="stat-val money-val">$<span id="money-val">120</span></div>
+        </div>
+
+        <div class="stat-box compact">
+          <div class="stat-label">النقاط</div>
+          <div class="stat-val score-val" id="score-val">0</div>
+        </div>
+
+        <div class="stat-box compact">
+          <div class="stat-label">المرحلة</div>
+          <div class="stat-val stage-val" id="stage-val">1 / 8</div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-crt" class="icon-btn" title="تبديل فلتر الشاشة الكلاسيكي">📺</button>
+        <button id="btn-mute" class="icon-btn" title="كتم/تشغيل الصوت">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="إيقاف مؤقت">⏸️</button>
+      </div>
+    </header>
+
+    <!-- Main 16-bit Game Canvas Stage -->
+    <main id="screen-wrap" class="crt-on">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+      <div class="crt-overlay" aria-hidden="true"></div>
+
+      <!-- Start / Title Screen Overlay -->
+      <section id="overlay-start" class="overlay active">
+        <div class="arcade-card start-card">
+          <div class="title-top">
+            <img src="assets/zaid-portrait.png" alt="زيد" class="title-portrait" />
+            <div>
+              <div class="retro-tag" dir="ltr">16-BIT NOIR EDITION</div>
+              <h1 class="game-title">الطريق إلى السراج</h1>
+              <p class="game-subtitle">
+                في جامعة تحكمها العسكرة والصفقات الخفيّة، أنت <strong>زيد</strong> — ابن أحد المستثمرين.
+                انتزع <strong>شهادة الدكتوراه</strong>، احسم أغلبية <strong>مجلس الإدارة</strong>، افصل المغلوب على أمره عن الظالم المتواطئ، وأسقط الديكتاتور.
+              </p>
+            </div>
+          </div>
+
+          <div class="guide-grid">
+            <div class="guide-item truth">
+              <div class="guide-icon">💘🪽</div>
+              <div class="guide-title">المغلوب على أمره</div>
+              <div class="guide-desc">موظف خائف ومجبور — أنقذه بـ <strong>سلاح الحقيقة</strong> (مفتاح <kbd>1</kbd> أو <kbd>J</kbd>)</div>
+            </div>
+            <div class="guide-item slipper">
+              <div class="guide-icon">🩴💥</div>
+              <div class="guide-title">الظالم المتواطئ</div>
+              <div class="guide-desc">يساعد الديكتاتور ويخدع المستثمرين — اضربه بـ <strong>نعال أبو الإصبع</strong> (مفتاح <kbd>2</kbd> أو <kbd>K</kbd>)</div>
+            </div>
+            <div class="guide-item money">
+              <div class="guide-icon">💵🐕</div>
+              <div class="guide-title">كلاب الفلوس والسلطة</div>
+              <div class="guide-desc">اضربهم بـ <strong>النعال</strong> أو ارمِ عليهم <strong>حزمة مال</strong> (<kbd>3</kbd> أو <kbd>L</kbd>) لشرائهم وقلبهم ضد الظالم!</div>
+            </div>
+          </div>
+
+          <div class="controls-strip">
+            <span>الحركة: <kbd>←</kbd><kbd>→</kbd> أو <kbd>A</kbd><kbd>D</kbd></span>
+            <span>القفز: <kbd>Space</kbd> أو <kbd>W</kbd> أو <kbd>↑</kbd></span>
+            <span>الإطلاق السريع: <kbd>J</kbd> حقيقة | <kbd>K</kbd> نعال | <kbd>L</kbd> مال</span>
+          </div>
+
+          <div class="stage-picker" id="stage-picker">
+            <span class="picker-label">أو اختر الكلية مباشرة (8 مراحل):</span>
+            <div class="picker-pills" id="picker-pills"></div>
+          </div>
+
+          <button id="btn-start" class="btn-primary pulse">ابدأ المهمة من المرحلة 1 ▶</button>
+        </div>
+      </section>
+
+      <!-- Stage Intro Banner Overlay -->
+      <section id="overlay-stage" class="overlay">
+        <div class="arcade-card stage-card">
+          <div class="stage-photo-wrap">
+            <img id="stage-photo" src="assets/stage1-campus.jpg" alt="حرم جامعة السراج" />
+            <div class="stage-badge" id="stage-card-num">المرحلة 1</div>
+          </div>
+          <h2 id="stage-card-title">ساحات وحدائق السراج</h2>
+          <p id="stage-card-desc"></p>
+          <div id="stage-card-goal" class="stage-goal"></div>
+          <button id="btn-stage-go" class="btn-primary">انطلق! ▶</button>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay">
+        <div class="arcade-card small-card">
+          <h2>إيقاف مؤقت</h2>
+          <p>استراحة شاي عراقي سريع ☕</p>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn-primary">استمرار ▶</button>
+            <button id="btn-restart-pause" class="btn-secondary">إعادة من البداية ↻</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="overlay-gameover" class="overlay">
+        <div class="arcade-card small-card danger-card">
+          <h2>تعثر الطريق مؤقتاً!</h2>
+          <p id="gameover-reason">حاول الديكتاتور وأعوانه إيقافك، لكن الحق لا ينهزم!</p>
+          <div class="final-stats" id="gameover-stats"></div>
+          <div class="btn-row">
+            <button id="btn-saif-revive" class="btn-primary">نداء سيف قاسم (وجبة مطعم النادي 🍽️)</button>
+            <button id="btn-retry-stage" class="btn-secondary">إعادة المرحلة ↻</button>
+            <button id="btn-restart-all" class="btn-secondary">القائمة الرئيسية</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory Overlay -->
+      <section id="overlay-victory" class="overlay">
+        <div class="arcade-card victory-card">
+          <div class="victory-crown">🏆🎓🏛️</div>
+          <h2>مبروك يا دكتور زيد!</h2>
+          <p class="victory-sub">
+            حرّرت <strong>جامعة السراج</strong> من العسكرة والديكتاتورية، أنقذت الموظفين المغلوبين على أمرهم،
+            وكشفت زيف الطامعين أمام مجلس الإدارة!
+          </p>
+          <div class="final-stats" id="victory-stats"></div>
+          <button id="btn-play-again" class="btn-primary">العب مرة أخرى ▶</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Weapon Dock & Touch Controls -->
+    <footer id="weapon-dock">
+      <div class="weapons-row">
+        <button class="weapon-btn active" data-weapon="truth" id="wbtn-truth">
+          <span class="w-key">1 / J</span>
+          <span class="w-icon">💘🪽</span>
+          <span class="w-name">سلاح الحقيقة</span>
+          <span class="w-hint">ينقذ المغلوب على أمره</span>
+        </button>
+
+        <button class="weapon-btn" data-weapon="slipper" id="wbtn-slipper">
+          <span class="w-key">2 / K</span>
+          <span class="w-icon">🩴</span>
+          <span class="w-name">نعال أبو الإصبع</span>
+          <span class="w-hint">يضرب الظالم وكلاب الفلوس</span>
+        </button>
+
+        <button class="weapon-btn" data-weapon="money" id="wbtn-money">
+          <span class="w-key">3 / L</span>
+          <span class="w-icon">💵</span>
+          <span class="w-name">حزمة المال ($50)</span>
+          <span class="w-hint">تشتري كلاب الفلوس وتقلبهم!</span>
+        </button>
+      </div>
+
+      <!-- Mobile / Mouse Touch Pad -->
+      <div class="touch-pad">
+        <button class="pad-btn" id="pad-right" aria-label="يمين">▶</button>
+        <button class="pad-btn" id="pad-left" aria-label="يسار">◀</button>
+        <button class="pad-btn jump-btn" id="pad-jump" aria-label="قفز">⬆ قفز</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
